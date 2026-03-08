@@ -1,0 +1,16 @@
+# requirements.txt
+flask
+transformers
+torch
+scikit-learn
+pandas
+numpy
+nltk
+matplotlib
+seaborn
+networkx
+plotly
+requests
+python-dotenv
+textstat
+langdetect

@@ -1,0 +1,548 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "LLM Security Risk Mitigation System",
+    "description": "Comprehensive AI threat detection and mitigation system with 7 integrated modules",
+    "version": "1.0.0",
+    "contact": {
+      "name": "LLM Security Team",
+      "email": "security@llm-mitigation.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Main Application Server"
+    },
+    {
+      "url": "http://localhost:8004",
+      "description": "Module 4: Cross-Border Intelligence Sharing"
+    },
+    {
+      "url": "http://localhost:8005",
+      "description": "Module 5: Risk Assessment"
+    },
+    {
+      "url": "http://localhost:8006",
+      "description": "Module 6: Vendor Collaboration"
+    },
+    {
+      "url": "http://localhost:8007",
+      "description": "Module 7: Privacy & Compliance"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Main Dashboard",
+        "description": "Returns the main dashboard page",
+        "responses": {
+          "200": {
+            "description": "Dashboard HTML page"
+          }
+        }
+      }
+    },
+    "/api/detect": {
+      "post": {
+        "summary": "AI Content Detection",
+        "description": "Detect AI-generated content using multiple models",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Text content to analyze"
+                  }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detection result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {"type": "integer"},
+                    "timestamp": {"type": "string"},
+                    "text": {"type": "string"},
+                    "detection": {"type": "object"},
+                    "stylometric": {"type": "object"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/complete-analysis": {
+      "post": {
+        "summary": "Complete Analysis",
+        "description": "Run complete analysis through all 7 modules",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {"type": "string"},
+                  "metadata": {"type": "object"},
+                  "spread_data": {"type": "object"}
+                },
+                "required": ["content"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complete analysis result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "module1": {"type": "object"},
+                    "module2": {"type": "object"},
+                    "module3": {"type": "object"},
+                    "module4": {"type": "object"},
+                    "module5": {"type": "object"},
+                    "module6": {"type": "object"},
+                    "module7": {"type": "object"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/federation/register-node": {
+      "post": {
+        "summary": "Register Federation Node",
+        "description": "Register a new node in the federation network",
+        "tags": ["Module 4"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string"},
+                  "region": {"type": "string"},
+                  "public_key": {"type": "string"},
+                  "endpoint": {"type": "string"}
+                },
+                "required": ["name", "region", "public_key", "endpoint"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Node registration result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "node_id": {"type": "string"},
+                    "token": {"type": "string"},
+                    "status": {"type": "string"},
+                    "message": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/federation/alerts/upload": {
+      "post": {
+        "summary": "Upload Intelligence Alert",
+        "description": "Upload intelligence alert to federation",
+        "tags": ["Module 4"],
+        "security": [{"BearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "threat_type": {"type": "string"},
+                  "severity": {"type": "integer", "minimum": 1, "maximum": 10},
+                  "content": {"type": "string"},
+                  "metadata": {"type": "object"},
+                  "access_policy": {"type": "object"}
+                },
+                "required": ["threat_type", "severity", "content"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Alert upload result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "alert_id": {"type": "string"},
+                    "block_id": {"type": "string"},
+                    "status": {"type": "string"},
+                    "message": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk/ingest": {
+      "post": {
+        "summary": "Ingest Alert for Risk Assessment",
+        "description": "Ingest new alert for risk assessment",
+        "tags": ["Module 5"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "detection_score": {"type": "number", "minimum": 0, "maximum": 10},
+                  "propagation_metrics": {"type": "object"},
+                  "sensitivity_factor": {"type": "number", "minimum": 0, "maximum": 10},
+                  "recurrence_count": {"type": "integer", "minimum": 0},
+                  "geographic_spread": {"type": "number", "minimum": 0, "maximum": 10},
+                  "temporal_intensity": {"type": "number", "minimum": 0, "maximum": 24},
+                  "threat_type": {"type": "string"}
+                },
+                "required": ["detection_score"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Risk assessment result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "alert_id": {"type": "string"},
+                    "risk_score": {"type": "number"},
+                    "risk_level": {"type": "string"},
+                    "triage_status": {"type": "string"},
+                    "forecast": {"type": "object"},
+                    "status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk/dashboard": {
+      "get": {
+        "summary": "Get Risk Dashboard Data",
+        "description": "Get data for risk assessment dashboard",
+        "tags": ["Module 5"],
+        "responses": {
+          "200": {
+            "description": "Dashboard data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total_alerts": {"type": "integer"},
+                    "risk_distribution": {"type": "object"},
+                    "top_campaigns": {"type": "array"},
+                    "risk_timeline": {"type": "array"},
+                    "geographic_heatmap": {"type": "array"},
+                    "propagation_graphs": {"type": "array"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vendor/register": {
+      "post": {
+        "summary": "Register Vendor",
+        "description": "Register new vendor",
+        "tags": ["Module 6"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {"type": "string"},
+                  "contact_email": {"type": "string"},
+                  "role": {"type": "string"}
+                },
+                "required": ["name", "contact_email"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vendor registration result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "vendor_id": {"type": "string"},
+                    "api_key": {"type": "string"},
+                    "status": {"type": "string"},
+                    "message": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sandbox/submit": {
+      "post": {
+        "summary": "Submit Sandbox Test",
+        "description": "Submit adversarial test to sandbox",
+        "tags": ["Module 6"],
+        "security": [{"BearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "prompt_batch": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  },
+                  "test_type": {"type": "string"},
+                  "guardrail_rules": {
+                    "type": "array",
+                    "items": {"type": "string"}
+                  }
+                },
+                "required": ["prompt_batch"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sandbox test result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "test_id": {"type": "string"},
+                    "result": {"type": "object"},
+                    "issues_found": {"type": "integer"},
+                    "status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/privacy/explain/{alert_id}": {
+      "get": {
+        "summary": "Explain Alert",
+        "description": "Generate explainable AI analysis for alert",
+        "tags": ["Module 7"],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explanation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "alert_id": {"type": "string"},
+                    "explanations": {"type": "object"},
+                    "generated_at": {"type": "string"},
+                    "compliance_status": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/privacy/differential-privacy": {
+      "post": {
+        "summary": "Apply Differential Privacy",
+        "description": "Apply differential privacy to data",
+        "tags": ["Module 7"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {"type": "number"}
+                    }
+                  },
+                  "epsilon": {"type": "number", "minimum": 0.1, "maximum": 10.0}
+                },
+                "required": ["data"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Differential privacy result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "original_data_shape": {"type": "array"},
+                    "privatized_data_shape": {"type": "array"},
+                    "privacy_budget": {"type": "object"},
+                    "epsilon_used": {"type": "number"},
+                    "noise_added": {"type": "boolean"},
+                    "data_utility_preserved": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/privacy/federated-learning/simulation": {
+      "post": {
+        "summary": "Run Federated Learning Simulation",
+        "description": "Run federated learning simulation with 3 mocked nodes",
+        "tags": ["Module 7"],
+        "responses": {
+          "200": {
+            "description": "Federated learning simulation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "simulation_status": {"type": "string"},
+                    "clients_registered": {"type": "integer"},
+                    "federated_round": {"type": "integer"},
+                    "updates_aggregated": {"type": "integer"},
+                    "privacy_budget_used": {"type": "object"},
+                    "differential_privacy_applied": {"type": "boolean"},
+                    "explanations_generated": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {"type": "string"},
+          "detail": {"type": "string"}
+        }
+      },
+      "HealthCheck": {
+        "type": "object",
+        "properties": {
+          "status": {"type": "string"},
+          "service": {"type": "string"},
+          "timestamp": {"type": "string"},
+          "database_connected": {"type": "boolean"},
+          "redis_connected": {"type": "boolean"}
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Module 1",
+      "description": "Real-Time AI Detection"
+    },
+    {
+      "name": "Module 2",
+      "description": "Attribution & Forensics"
+    },
+    {
+      "name": "Module 3",
+      "description": "Graph Intelligence"
+    },
+    {
+      "name": "Module 4",
+      "description": "Cross-Border Intelligence Sharing"
+    },
+    {
+      "name": "Module 5",
+      "description": "Risk Assessment"
+    },
+    {
+      "name": "Module 6",
+      "description": "Vendor Collaboration"
+    },
+    {
+      "name": "Module 7",
+      "description": "Privacy & Compliance"
+    }
+  ]
+}

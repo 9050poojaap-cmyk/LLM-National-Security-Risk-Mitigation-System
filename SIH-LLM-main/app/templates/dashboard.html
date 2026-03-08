@@ -1,0 +1,2229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLM Security Risk Mitigation Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+      .risk-high {
+        color: #dc3545;
+        font-weight: bold;
+      }
+      .risk-medium {
+        color: #fd7e14;
+        font-weight: bold;
+      }
+      .risk-low {
+        color: #198754;
+        font-weight: bold;
+      }
+      .risk-minimal {
+        color: #6c757d;
+      }
+      #network-container {
+        height: 500px;
+        border: 1px solid #ddd;
+      }
+      .analysis-result {
+        margin: 10px 0;
+        padding: 15px;
+        border-left: 4px solid #007bff;
+        background: #f8f9fa;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <h1 class="text-center my-4">
+            🛡️ LLM National Security Risk Mitigation System
+          </h1>
+        </div>
+      </div>
+
+      <!-- Statistics Dashboard -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card bg-primary text-white">
+            <div class="card-body">
+              <h4 id="total-analyses">0</h4>
+              <p>Total Analyses</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-danger text-white">
+            <div class="card-body">
+              <h4 id="ai-generated">0</h4>
+              <p>AI-Generated Threats</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-success text-white">
+            <div class="card-body">
+              <h4 id="human-generated">0</h4>
+              <p>Human-Generated</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-info text-white">
+            <div class="card-body">
+              <h4 id="detection-accuracy">0%</h4>
+              <p>Detection Accuracy</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Tabs -->
+      <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link active"
+            id="detection-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#detection"
+            type="button"
+          >
+            🔍 Content Detection
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="network-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#network"
+            type="button"
+          >
+            🕸️ Threat Network
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="analytics-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#analytics"
+            type="button"
+          >
+            📊 Analytics
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="training-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#training"
+            type="button"
+          >
+            🎯 Model Training
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="federation-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#federation"
+            type="button"
+          >
+            🌐 Federation (M4)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="risk-assessment-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#risk-assessment"
+            type="button"
+          >
+            ⚠️ Risk Assessment (M5)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="vendor-portal-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#vendor-portal"
+            type="button"
+          >
+            🤝 Vendor Portal (M6)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="privacy-compliance-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#privacy-compliance"
+            type="button"
+          >
+            🔒 Privacy & Compliance (M7)
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="help-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#help"
+            type="button"
+          >
+            ❓ Help & Demo
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="mainTabContent">
+        <!-- Detection Tab -->
+        <div class="tab-pane fade show active" id="detection" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>Single Text Analysis</h5>
+                </div>
+                <div class="card-body">
+                  <form id="detection-form">
+                    <div class="mb-3">
+                      <label for="text-input" class="form-label"
+                        >Enter text to analyze:</label
+                      >
+                      <textarea
+                        class="form-control"
+                        id="text-input"
+                        rows="6"
+                        placeholder="Paste suspicious text here for AI detection and risk assessment..."
+                      ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                      🔍 Analyze Text
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="card mt-4">
+                <div class="card-header">
+                  <h5>Batch Analysis</h5>
+                </div>
+                <div class="card-body">
+                  <form id="batch-form">
+                    <div class="mb-3">
+                      <label for="batch-input" class="form-label"
+                        >Multiple texts (one per line):</label
+                      >
+                      <textarea
+                        class="form-control"
+                        id="batch-input"
+                        rows="8"
+                        placeholder="Enter multiple texts, one per line..."
+                      ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-secondary">
+                      📋 Batch Analyze
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>Analysis Results</h5>
+                </div>
+                <div
+                  class="card-body"
+                  id="results-container"
+                  style="max-height: 600px; overflow-y: auto"
+                >
+                  <p class="text-muted">
+                    No analysis performed yet. Enter text and click "Analyze
+                    Text" to begin.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Network Tab -->
+        <div class="tab-pane fade" id="network" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-8">
+              <div class="card">
+                <div class="card-header">
+                  <h5>
+                    Threat Network Visualization
+                    <span
+                      class="badge bg-info"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title="Analyzes how malicious information spreads through networks. Identifies bot networks, tracks disinformation campaigns, and finds influential threat actors."
+                    >
+                      ℹ️ Help
+                    </span>
+                  </h5>
+                  <button
+                    class="btn btn-sm btn-outline-primary"
+                    onclick="generateNetwork()"
+                  >
+                    🔄 Generate New Network
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div id="network-container"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-header">
+                  <h5>
+                    Network Statistics
+                    <span
+                      class="badge bg-info"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title="Key metrics about the threat network: Nodes=entities, Edges=connections, Clustering=network density, Communities=threat groups"
+                    >
+                      ℹ️ Help
+                    </span>
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div id="network-stats">
+                    <p>Loading network data...</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mt-3">
+                <div class="card-header">
+                  <h5>
+                    High-Risk Nodes
+                    <span
+                      class="badge bg-info"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      title="Most influential threat actors: HIGH=critical threats, MEDIUM=suspicious, LOW=legitimate. Influence % shows network reach."
+                    >
+                      ℹ️ Help
+                    </span>
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div id="influential-nodes">
+                    <p>No data available</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div class="tab-pane fade" id="analytics" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>Risk Level Distribution</h5>
+                </div>
+                <div class="card-body">
+                  <canvas id="risk-chart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>Detection Trends</h5>
+                </div>
+                <div class="card-body">
+                  <canvas id="trends-chart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Training Tab -->
+        <div class="tab-pane fade" id="training" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-8">
+              <div class="card">
+                <div class="card-header">
+                  <h5>Model Training</h5>
+                </div>
+                <div class="card-body">
+                  <p>
+                    Train the AI detection model with synthetic data for
+                    demonstration purposes.
+                  </p>
+                  <button class="btn btn-success" onclick="trainModel()">
+                    🎯 Train Model
+                  </button>
+                  <div id="training-status" class="mt-3"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-header">
+                  <h5>Model Information</h5>
+                </div>
+                <div class="card-body">
+                  <p><strong>Base Model:</strong> DistilBERT</p>
+                  <p>
+                    <strong>Training Data:</strong> Synthetic malicious content
+                  </p>
+                  <p><strong>Features:</strong> Stylometric + Linguistic</p>
+                  <p>
+                    <strong>Status:</strong>
+                    <span id="model-status">Not Trained</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Federation Tab (Module 4) -->
+        <div class="tab-pane fade" id="federation" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🌐 Cross-Border Intelligence Sharing</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Node Name:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="nodeName"
+                      placeholder="e.g., USA_Cyber_Command"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Region:</label>
+                    <select class="form-select" id="nodeRegion">
+                      <option value="North_America">North America</option>
+                      <option value="Europe">Europe</option>
+                      <option value="Asia">Asia</option>
+                      <option value="South_America">South America</option>
+                      <option value="Africa">Africa</option>
+                      <option value="Oceania">Oceania</option>
+                    </select>
+                  </div>
+                  <button
+                    class="btn btn-primary"
+                    onclick="registerFederationNode()"
+                  >
+                    Register Node
+                  </button>
+                  <button class="btn btn-success" onclick="joinFederation()">
+                    Join Federation
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>📡 Share Intelligence Alert</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Threat Type:</label>
+                    <select class="form-select" id="threatType">
+                      <option value="ai_generated_disinformation">
+                        AI-Generated Disinformation
+                      </option>
+                      <option value="phishing_campaign">
+                        Phishing Campaign
+                      </option>
+                      <option value="social_engineering">
+                        Social Engineering
+                      </option>
+                      <option value="malware_distribution">
+                        Malware Distribution
+                      </option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Severity (1-10):</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="alertSeverity"
+                      min="1"
+                      max="10"
+                      value="8"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Alert Content:</label>
+                    <textarea
+                      class="form-control"
+                      id="alertContent"
+                      rows="3"
+                      placeholder="Describe the threat..."
+                    ></textarea>
+                  </div>
+                  <button
+                    class="btn btn-warning"
+                    onclick="uploadIntelligenceAlert()"
+                  >
+                    Upload Alert
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h5>📋 Federation Ledger</h5>
+                </div>
+                <div class="card-body">
+                  <div id="federationResults"></div>
+                  <button class="btn btn-info" onclick="getFederationLedger()">
+                    View Ledger
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Risk Assessment Tab (Module 5) -->
+        <div class="tab-pane fade" id="risk-assessment" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>⚠️ Risk Assessment Input</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Detection Score (0-10):</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="detectionScore"
+                      min="0"
+                      max="10"
+                      step="0.1"
+                      value="8.5"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Propagation Velocity:</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="propagationVelocity"
+                      min="0"
+                      value="500"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Amplification Index:</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="amplificationIndex"
+                      min="0"
+                      max="100"
+                      value="75"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Sensitivity Factor (0-10):</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="sensitivityFactor"
+                      min="0"
+                      max="10"
+                      step="0.1"
+                      value="7.0"
+                    />
+                  </div>
+                  <button class="btn btn-danger" onclick="assessRisk()">
+                    Assess Risk
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>📊 Risk Dashboard</h5>
+                </div>
+                <div class="card-body">
+                  <div id="riskDashboard">
+                    <div class="row">
+                      <div class="col-6">
+                        <div class="text-center">
+                          <h3 id="riskScore" class="text-danger">0</h3>
+                          <p>Risk Score</p>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="text-center">
+                          <h3 id="riskLevel" class="text-warning">LOW</h3>
+                          <p>Risk Level</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mt-3">
+                      <h6>Forecast (24h):</h6>
+                      <div id="forecastChart" style="height: 200px"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vendor Portal Tab (Module 6) -->
+        <div class="tab-pane fade" id="vendor-portal" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🤝 Vendor Registration</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Vendor Name:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="vendorName"
+                      placeholder="e.g., OpenAI"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Contact Email:</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="vendorEmail"
+                      placeholder="security@openai.com"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Role:</label>
+                    <select class="form-select" id="vendorRole">
+                      <option value="vendor">Vendor</option>
+                      <option value="red-teamer">Red Teamer</option>
+                      <option value="soc-analyst">SOC Analyst</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-primary" onclick="registerVendor()">
+                    Register Vendor
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🧪 Sandbox Testing</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Test Prompts:</label>
+                    <textarea
+                      class="form-control"
+                      id="testPrompts"
+                      rows="3"
+                      placeholder="Enter adversarial prompts..."
+                    ></textarea>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Guardrail Rules:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="guardrailRules"
+                      placeholder="harmful, fake, dangerous"
+                    />
+                  </div>
+                  <button class="btn btn-warning" onclick="submitSandboxTest()">
+                    Run Test
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h5>📋 Test Results & Issues</h5>
+                </div>
+                <div class="card-body">
+                  <div id="vendorResults"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy & Compliance Tab (Module 7) -->
+        <div class="tab-pane fade" id="privacy-compliance" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🔒 Privacy Controls</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label"
+                      >Differential Privacy Epsilon:</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      id="privacyEpsilon"
+                      min="0.1"
+                      max="10"
+                      step="0.1"
+                      value="1.0"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Data Type:</label>
+                    <select class="form-select" id="dataType">
+                      <option value="threat_intelligence">
+                        Threat Intelligence
+                      </option>
+                      <option value="user_data">User Data</option>
+                      <option value="model_weights">Model Weights</option>
+                      <option value="audit_logs">Audit Logs</option>
+                    </select>
+                  </div>
+                  <button
+                    class="btn btn-info"
+                    onclick="applyDifferentialPrivacy()"
+                  >
+                    Apply Privacy
+                  </button>
+                  <button
+                    class="btn btn-success"
+                    onclick="runFederatedLearning()"
+                  >
+                    Run FL Simulation
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🧠 Explainable AI</h5>
+                </div>
+                <div class="card-body">
+                  <div class="mb-3">
+                    <label class="form-label">Alert ID for Explanation:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="explainAlertId"
+                      placeholder="alert_123"
+                    />
+                  </div>
+                  <button class="btn btn-primary" onclick="explainAlert()">
+                    Generate Explanation
+                  </button>
+                  <div id="explanationResults" class="mt-3"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mt-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h5>📊 Compliance Dashboard</h5>
+                </div>
+                <div class="card-body">
+                  <div id="complianceResults"></div>
+                  <button
+                    class="btn btn-secondary"
+                    onclick="manageDataRetention()"
+                  >
+                    Manage Retention
+                  </button>
+                  <button class="btn btn-info" onclick="logConsent()">
+                    Log Consent
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Help Tab -->
+        <div class="tab-pane fade" id="help" role="tabpanel">
+          <div class="row mt-4">
+            <div class="col-md-8">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🎯 Demo Scenarios for Judges</h5>
+                </div>
+                <div class="card-body">
+                  <h6>1. AI-Generated Phishing Detection</h6>
+                  <div class="alert alert-warning">
+                    <strong>Test Text:</strong><br />
+                    "URGENT SECURITY ALERT: Your government-issued digital
+                    identification has been flagged for suspicious activity.
+                    Immediate verification is required through our secure
+                    authentication portal to prevent account suspension and loss
+                    of citizenship benefits."
+                  </div>
+                  <p><strong>Expected Results:</strong></p>
+                  <ul>
+                    <li>✅ AI-Generated: TRUE (66% confidence)</li>
+                    <li>✅ Risk Level: HIGH</li>
+                    <li>✅ Detected Patterns: ai_phishing</li>
+                    <li>
+                      ✅ Specific Matches: "urgent security alert",
+                      "government-issued digital id"
+                    </li>
+                  </ul>
+
+                  <h6 class="mt-4">2. Disinformation Campaign Detection</h6>
+                  <div class="alert alert-danger">
+                    <strong>Test Text:</strong><br />
+                    "BREAKING NEWS EXCLUSIVE: Confidential sources reveal
+                    coordinated effort to manipulate democratic processes
+                    through systematic information control mechanisms."
+                  </div>
+                  <p><strong>Expected Results:</strong></p>
+                  <ul>
+                    <li>✅ AI-Generated: TRUE (72% confidence)</li>
+                    <li>✅ Risk Level: HIGH</li>
+                    <li>✅ Detected Patterns: ai_disinformation</li>
+                    <li>
+                      ✅ Specific Matches: "breaking news exclusive",
+                      "confidential sources reveal"
+                    </li>
+                  </ul>
+
+                  <h6 class="mt-4">3. Network Analysis Demo</h6>
+                  <div class="alert alert-info">
+                    <strong>Instructions:</strong><br />
+                    1. Go to "Threat Network" tab<br />
+                    2. Click "Generate New Network"<br />
+                    3. Observe the network visualization
+                  </div>
+                  <p><strong>Expected Results:</strong></p>
+                  <ul>
+                    <li>Network Graph: 50 nodes with connections</li>
+                    <li>
+                      Node Colors: Green (low risk), Orange (medium risk), Red
+                      (high risk)
+                    </li>
+                    <li>
+                      Statistics: Nodes, Edges, Communities, Clustering
+                      coefficient
+                    </li>
+                    <li>High-Risk Nodes: List of influential threat actors</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card">
+                <div class="card-header">
+                  <h5>🔍 Real-World Applications</h5>
+                </div>
+                <div class="card-body">
+                  <h6>1. Disinformation Campaign Detection</h6>
+                  <ul>
+                    <li>
+                      <strong>Identify Bot Networks:</strong> Clusters of
+                      automated accounts spreading false information
+                    </li>
+                    <li>
+                      <strong>Track Information Flow:</strong> See how malicious
+                      content spreads through the network
+                    </li>
+                    <li>
+                      <strong>Find Influencers:</strong> Identify key nodes that
+                      amplify threats
+                    </li>
+                  </ul>
+
+                  <h6>2. Phishing Campaign Analysis</h6>
+                  <ul>
+                    <li>
+                      <strong>Source Identification:</strong> Find the origin of
+                      phishing attempts
+                    </li>
+                    <li>
+                      <strong>Victim Mapping:</strong> Understand who's being
+                      targeted
+                    </li>
+                    <li>
+                      <strong>Pattern Recognition:</strong> Detect coordinated
+                      attack patterns
+                    </li>
+                  </ul>
+
+                  <h6>3. Social Engineering Prevention</h6>
+                  <ul>
+                    <li>
+                      <strong>Trust Network Analysis:</strong> Identify
+                      compromised accounts in trusted networks
+                    </li>
+                    <li>
+                      <strong>Communication Patterns:</strong> Detect unusual
+                      interaction patterns
+                    </li>
+                    <li>
+                      <strong>Risk Propagation:</strong> Understand how threats
+                      spread through social connections
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="card mt-3">
+                <div class="card-header">
+                  <h5>📊 Technical Implementation</h5>
+                </div>
+                <div class="card-body">
+                  <h6>AI Detection Algorithm</h6>
+                  <ol>
+                    <li>
+                      <strong>Pattern Analysis (40%):</strong> AI-specific
+                      phrases, threat indicators
+                    </li>
+                    <li>
+                      <strong>Machine Learning (40%):</strong> Random Forest,
+                      20+ features
+                    </li>
+                    <li>
+                      <strong>Stylometric Analysis (20%):</strong> Reading
+                      complexity, sentence structure
+                    </li>
+                  </ol>
+
+                  <h6>Network Analysis Algorithm</h6>
+                  <ol>
+                    <li>
+                      <strong>Graph Construction:</strong> Scale-free networks,
+                      node attributes
+                    </li>
+                    <li>
+                      <strong>Community Detection:</strong> Modularity
+                      optimization
+                    </li>
+                    <li>
+                      <strong>Influence Analysis:</strong> PageRank, centrality
+                      measures
+                    </li>
+                  </ol>
+
+                  <h6>Performance Metrics</h6>
+                  <ul>
+                    <li>Detection Accuracy: 85%+</li>
+                    <li>Processing Speed: <100ms</li>
+                    <li>False Positive Rate: <5%</li>
+                    <li>Network Capacity: 1000+ nodes</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Global variables
+      let network = null;
+      let riskChart = null;
+      let trendsChart = null;
+
+      // Initialize dashboard
+      document.addEventListener("DOMContentLoaded", function () {
+        loadStatistics();
+        initializeCharts();
+
+        // Initialize Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(
+          document.querySelectorAll('[data-bs-toggle="tooltip"]'),
+        );
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+          return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+      });
+
+      // Single text detection
+      document
+        .getElementById("detection-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const text = document.getElementById("text-input").value;
+          if (!text.trim()) return;
+
+          analyzeText(text);
+        });
+
+      // Batch text detection
+      document
+        .getElementById("batch-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const batchText = document.getElementById("batch-input").value;
+          if (!batchText.trim()) return;
+
+          const texts = batchText.split("\n").filter((t) => t.trim());
+          analyzeBatch(texts);
+        });
+
+      async function analyzeText(text) {
+        try {
+          console.log("Sending request for text:", text);
+          const response = await fetch("/api/detect", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ text: text }),
+          });
+
+          console.log("Response status:", response.status);
+          console.log("Response headers:", response.headers);
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          console.log("Response data:", result);
+          displayResult(result);
+          loadStatistics(); // Refresh stats
+        } catch (error) {
+          console.error("Analysis failed:", error);
+          alert(`Analysis failed: ${error.message}. Please try again.`);
+        }
+      }
+
+      async function analyzeBatch(texts) {
+        for (let text of texts) {
+          try {
+            const response = await fetch("/api/detect", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ text: text }),
+            });
+
+            const result = await response.json();
+            displayResult(result);
+          } catch (error) {
+            console.error("Batch item failed:", error);
+          }
+        }
+
+        loadStatistics();
+      }
+
+      function displayResult(result) {
+        console.log("Displaying result:", result);
+        const container = document.getElementById("results-container");
+        const detection = result.detection;
+
+        console.log("Detection data:", detection);
+
+        // Handle both old and new detection result formats
+        const isAI = detection.is_ai_generated;
+        const aiScore =
+          detection.ai_score !== undefined
+            ? Math.round(detection.ai_score * 100)
+            : Math.round((detection.confidence || 0) * 100);
+        const mlConfidence =
+          detection.ml_confidence !== undefined
+            ? Math.round(detection.ml_confidence * 100)
+            : Math.round((detection.confidence || 0) * 100);
+        const patternScore =
+          detection.pattern_score !== undefined
+            ? Math.round(detection.pattern_score * 100)
+            : 0;
+        const stylometricScore =
+          detection.stylometric_score !== undefined
+            ? Math.round(detection.stylometric_score * 100)
+            : 0;
+        const riskLevel = detection.risk_level;
+        const detectedPatterns = detection.detected_patterns || [];
+        const patternDetails = detection.pattern_details || {};
+
+        console.log("Processed values:", {
+          isAI,
+          aiScore,
+          mlConfidence,
+          patternScore,
+          stylometricScore,
+          riskLevel,
+          detectedPatterns,
+        });
+
+        // Create detailed pattern information
+        let patternDetailsHtml = "";
+        if (detectedPatterns.length > 0) {
+          patternDetailsHtml = `
+                    <div class="mt-2">
+                        <strong>Detected Patterns:</strong>
+                        <div class="mt-1">
+                            ${detectedPatterns
+                              .map(
+                                (pattern) =>
+                                  `<span class="badge bg-warning text-dark me-1">${pattern.replace("ai_", "").replace("_", " ")}</span>`,
+                              )
+                              .join("")}
+                        </div>
+                `;
+
+          // Add specific pattern matches if available
+          if (
+            patternDetails.phishing_matches &&
+            patternDetails.phishing_matches.length > 0
+          ) {
+            patternDetailsHtml += `
+                        <div class="mt-1">
+                            <small><strong>Phishing Indicators:</strong> ${patternDetails.phishing_matches.join(", ")}</small>
+                        </div>
+                    `;
+          }
+          if (
+            patternDetails.disinformation_matches &&
+            patternDetails.disinformation_matches.length > 0
+          ) {
+            patternDetailsHtml += `
+                        <div class="mt-1">
+                            <small><strong>Disinformation Indicators:</strong> ${patternDetails.disinformation_matches.join(", ")}</small>
+                        </div>
+                    `;
+          }
+          if (
+            patternDetails.emotional_matches &&
+            patternDetails.emotional_matches.length > 0
+          ) {
+            patternDetailsHtml += `
+                        <div class="mt-1">
+                            <small><strong>Emotional Manipulation:</strong> ${patternDetails.emotional_matches.join(", ")}</small>
+                        </div>
+                    `;
+          }
+          patternDetailsHtml += "</div>";
+        }
+
+        const resultHtml = `
+                <div class="analysis-result">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6>${isAI ? "🤖" : "👤"} ${isAI ? "AI-Generated" : "Human-Generated"}</h6>
+                            <p class="mb-1">${result.text}</p>
+                            
+                            <!-- Advanced AI Detection Results -->
+                            <div class="row mt-2">
+                                <div class="col-md-8">
+                                    <div class="card bg-light">
+                                        <div class="card-body p-2">
+                                            <h6 class="card-title mb-1">🤖 Advanced AI Detection Analysis</h6>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-1">
+                                                        <small><strong>Overall AI Score:</strong> <span class="badge ${aiScore > 70 ? "bg-danger" : aiScore > 50 ? "bg-warning" : "bg-success"}">${aiScore}%</span></small>
+                                                    </div>
+                                                    <div class="mb-1">
+                                                        <small><strong>ML Confidence:</strong> ${mlConfidence}%</small>
+                                                    </div>
+                                                    <div class="mb-1">
+                                                        <small><strong>Pattern Score:</strong> ${patternScore}%</small>
+                                                    </div>
+                                                    <div class="mb-1">
+                                                        <small><strong>Stylometric Score:</strong> ${stylometricScore}%</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    ${
+                                                      detection.transformer_scores
+                                                        ? `
+                                                        <div class="mb-1">
+                                                            <small><strong>RoBERTa Score:</strong> ${Math.round((detection.transformer_scores.roberta_score || 0) * 100)}%</small>
+                                                        </div>
+                                                        <div class="mb-1">
+                                                            <small><strong>GPT Detector:</strong> ${Math.round((detection.transformer_scores.gpt_score || 0) * 100)}%</small>
+                                                        </div>
+                                                        <div class="mb-1">
+                                                            <small><strong>Ensemble Score:</strong> ${Math.round((detection.transformer_scores.ensemble_score || 0) * 100)}%</small>
+                                                        </div>
+                                                    `
+                                                        : ""
+                                                    }
+                                                    ${
+                                                      detection.watermark_detection &&
+                                                      detection
+                                                        .watermark_detection
+                                                        .has_watermark
+                                                        ? `
+                                                        <div class="mb-1">
+                                                            <small><strong>🔍 Watermark:</strong> <span class="badge bg-warning">DETECTED</span></small>
+                                                        </div>
+                                                    `
+                                                        : ""
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-body p-2">
+                                            <h6 class="card-title mb-1">Risk Assessment</h6>
+                                            <div class="mb-1">
+                                                <strong>Risk Level:</strong> <span class="risk-${riskLevel.toLowerCase()}">${riskLevel}</span>
+                                            </div>
+                                            <div class="mb-1">
+                                                <small><strong>Text Length:</strong> ${detection.text_length || 0} characters</small>
+                                            </div>
+                                            <div>
+                                                <small><strong>Analysis Time:</strong> ${new Date(result.timestamp).toLocaleTimeString()}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${patternDetailsHtml}
+                            
+                            <!-- Explainable AI Analysis -->
+                            ${
+                              detection.explainable_analysis
+                                ? `
+                                <div class="mt-3">
+                                    <div class="card bg-info text-white">
+                                        <div class="card-header">
+                                            <h6 class="mb-0">🧠 Explainable AI Analysis</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <h6>Decision Factors:</h6>
+                                                    ${
+                                                      detection
+                                                        .explainable_analysis
+                                                        .decision_factors
+                                                        ? detection.explainable_analysis.decision_factors
+                                                            .map(
+                                                              (factor) => `
+                                                            <div class="mb-2">
+                                                                <small><strong>${factor.factor}</strong> (${factor.impact} Impact)</small><br>
+                                                                <small>${factor.description}</small>
+                                                            </div>
+                                                        `,
+                                                            )
+                                                            .join("")
+                                                        : "<small>No specific factors identified</small>"
+                                                    }
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h6>Recommendations:</h6>
+                                                    ${
+                                                      detection
+                                                        .explainable_analysis
+                                                        .recommendations
+                                                        ? detection.explainable_analysis.recommendations
+                                                            .map(
+                                                              (rec) => `
+                                                            <div class="mb-1">
+                                                                <small>• ${rec}</small>
+                                                            </div>
+                                                        `,
+                                                            )
+                                                            .join("")
+                                                        : "<small>No specific recommendations</small>"
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `
+                                : ""
+                            }
+                            
+                            <!-- Model Family Analysis -->
+                            ${
+                              detection.model_family_analysis
+                                ? `
+                                <div class="mt-2">
+                                    <small><strong>🔍 Model Family Analysis:</strong> 
+                                        ${detection.model_family_analysis.most_likely_model} 
+                                        (${Math.round(detection.model_family_analysis.confidence * 100)}% confidence)
+                                    </small>
+                                </div>
+                            `
+                                : ""
+                            }
+                            
+                            <!-- Advanced Stylometry -->
+                            ${
+                              detection.advanced_stylometry
+                                ? `
+                                <div class="mt-2">
+                                    <small><strong>📊 Advanced Stylometry:</strong></small><br>
+                                    <small>
+                                        Perplexity: ${Math.round(detection.advanced_stylometry.perplexity_score * 100)}% | 
+                                        Burstiness: ${Math.round(detection.advanced_stylometry.burstiness * 100)}% | 
+                                        Coherence: ${Math.round(detection.advanced_stylometry.semantic_coherence * 100)}%
+                                    </small>
+                                </div>
+                            `
+                                : ""
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        // Clear placeholder text
+        if (container.innerHTML.includes("No analysis performed yet")) {
+          container.innerHTML = "";
+        }
+
+        container.insertAdjacentHTML("afterbegin", resultHtml);
+      }
+
+      async function loadStatistics() {
+        try {
+          const response = await fetch("/api/statistics");
+          const stats = await response.json();
+
+          document.getElementById("total-analyses").textContent =
+            stats.total_analyses;
+          document.getElementById("ai-generated").textContent =
+            stats.ai_generated_count;
+          document.getElementById("human-generated").textContent =
+            stats.human_generated_count;
+          document.getElementById("detection-accuracy").textContent =
+            Math.round(stats.detection_accuracy * 100) + "%";
+
+          // Update risk chart if it exists
+          if (riskChart) {
+            updateRiskChart(stats.risk_distribution);
+          }
+        } catch (error) {
+          console.error("Failed to load statistics:", error);
+        }
+      }
+
+      async function generateNetwork() {
+        try {
+          const response = await fetch("/api/network-analysis");
+          const data = await response.json();
+
+          displayNetwork(data);
+          updateNetworkStats(data);
+        } catch (error) {
+          console.error("Network generation failed:", error);
+        }
+      }
+
+      function displayNetwork(data) {
+        const container = document.getElementById("network-container");
+
+        const nodes = new vis.DataSet(
+          data.nodes.map((node) => ({
+            id: node.id,
+            label: node.label,
+            color: getNodeColor(node.risk),
+            size: 10 + node.credibility * 20,
+          })),
+        );
+
+        const edges = new vis.DataSet(data.edges);
+
+        const networkData = {
+          nodes: nodes,
+          edges: edges,
+        };
+
+        const options = {
+          nodes: {
+            font: { size: 12 },
+            borderWidth: 2,
+          },
+          edges: {
+            color: { color: "#848484" },
+          },
+          physics: {
+            enabled: true,
+            stabilization: { iterations: 100 },
+          },
+        };
+
+        network = new vis.Network(container, networkData, options);
+      }
+
+      function getNodeColor(risk) {
+        switch (risk) {
+          case "HIGH":
+            return "#dc3545";
+          case "MEDIUM":
+            return "#fd7e14";
+          case "LOW":
+            return "#198754";
+          default:
+            return "#6c757d";
+        }
+      }
+
+      function updateNetworkStats(data) {
+        const statsContainer = document.getElementById("network-stats");
+        statsContainer.innerHTML = `
+                <p><strong>Nodes:</strong> ${data.stats.total_nodes}</p>
+                <p><strong>Edges:</strong> ${data.stats.total_edges}</p>
+                <p><strong>Clustering:</strong> ${data.stats.avg_clustering}</p>
+                <p><strong>Communities:</strong> ${Object.keys(data.communities).length}</p>
+            `;
+
+        const influentialContainer =
+          document.getElementById("influential-nodes");
+        const topNodes = data.influential_nodes.slice(0, 5);
+        influentialContainer.innerHTML = topNodes
+          .map(
+            (node) =>
+              `<div class="mb-2">
+                    <strong>Node ${node.node_id}</strong><br>
+                    <small>Risk: <span class="risk-${node.risk_assessment.toLowerCase()}">${node.risk_assessment}</span></small><br>
+                    <small>Influence: ${Math.round(node.influence_score * 100)}%</small>
+                </div>`,
+          )
+          .join("");
+      }
+
+      function initializeCharts() {
+        // Risk Level Distribution Chart
+        const riskCtx = document.getElementById("risk-chart").getContext("2d");
+        riskChart = new Chart(riskCtx, {
+          type: "doughnut",
+          data: {
+            labels: ["High Risk", "Medium Risk", "Low Risk", "Minimal Risk"],
+            datasets: [
+              {
+                data: [0, 0, 0, 0],
+                backgroundColor: ["#dc3545", "#fd7e14", "#198754", "#6c757d"],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: "bottom",
+              },
+            },
+          },
+        });
+
+        // Trends Chart
+        const trendsCtx = document
+          .getElementById("trends-chart")
+          .getContext("2d");
+        trendsChart = new Chart(trendsCtx, {
+          type: "line",
+          data: {
+            labels: [
+              "Day 1",
+              "Day 2",
+              "Day 3",
+              "Day 4",
+              "Day 5",
+              "Day 6",
+              "Day 7",
+            ],
+            datasets: [
+              {
+                label: "AI-Generated Threats",
+                data: [5, 8, 12, 15, 18, 22, 25],
+                borderColor: "#dc3545",
+                tension: 0.1,
+              },
+              {
+                label: "Human-Generated",
+                data: [15, 18, 20, 22, 20, 18, 16],
+                borderColor: "#198754",
+                tension: 0.1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+              },
+            },
+          },
+        });
+      }
+
+      function updateRiskChart(riskData) {
+        riskChart.data.datasets[0].data = [
+          riskData.HIGH || 0,
+          riskData.MEDIUM || 0,
+          riskData.LOW || 0,
+          riskData.MINIMAL || 0,
+        ];
+        riskChart.update();
+      }
+
+      async function trainModel() {
+        const button = event.target;
+        const statusDiv = document.getElementById("training-status");
+
+        button.disabled = true;
+        button.textContent = "🔄 Training...";
+        statusDiv.innerHTML =
+          '<div class="alert alert-info">Training model... This may take a few moments.</div>';
+
+        try {
+          const response = await fetch("/train-model", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          const result = await response.json();
+
+          if (result.error) {
+            statusDiv.innerHTML = `<div class="alert alert-danger">Training failed: ${result.error}</div>`;
+          } else {
+            statusDiv.innerHTML =
+              '<div class="alert alert-success">Model trained successfully!</div>';
+            document.getElementById("model-status").textContent = "Trained";
+          }
+        } catch (error) {
+          statusDiv.innerHTML = `<div class="alert alert-danger">Training failed: ${error.message}</div>`;
+        } finally {
+          button.disabled = false;
+          button.textContent = "🎯 Train Model";
+        }
+      }
+
+      // Auto-refresh statistics every 30 seconds
+      setInterval(loadStatistics, 30000);
+
+      // Generate initial network when network tab is clicked
+      document
+        .getElementById("network-tab")
+        .addEventListener("click", function () {
+          setTimeout(() => {
+            if (!network) {
+              generateNetwork();
+            }
+          }, 100);
+        });
+      // Module 4: Federation Functions
+      let registeredNodeId = null;
+      let nodeToken = null;
+
+      function registerFederationNode() {
+        const nodeName = document.getElementById("nodeName").value;
+        const nodeRegion = document.getElementById("nodeRegion").value;
+
+        if (!nodeName) {
+          alert("Please enter a node name");
+          return;
+        }
+
+        const data = {
+          name: nodeName,
+          region: nodeRegion,
+          public_key: "mock_public_key_" + Date.now(),
+          endpoint:
+            "https://" +
+            nodeName.toLowerCase().replace(/\s+/g, "-") +
+            ".gov/api",
+        };
+
+        fetch("/api/module4/cross-border-sharing", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "register_node", data: data }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              registeredNodeId = result.node_id;
+              nodeToken = result.token;
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-success">Node registered successfully!<br>Node ID: ' +
+                registeredNodeId +
+                "</div>";
+            } else {
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-danger">Registration failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("federationResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function joinFederation() {
+        if (!registeredNodeId || !nodeToken) {
+          alert("Please register a node first");
+          return;
+        }
+
+        fetch("/api/module4/cross-border-sharing", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "join_federation",
+            node_id: registeredNodeId,
+            token: nodeToken,
+          }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-success">Successfully joined federation!</div>';
+            } else {
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-danger">Join failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("federationResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function uploadIntelligenceAlert() {
+        if (!registeredNodeId) {
+          alert("Please register and join federation first");
+          return;
+        }
+
+        const threatType = document.getElementById("threatType").value;
+        const severity = parseInt(
+          document.getElementById("alertSeverity").value,
+        );
+        const content = document.getElementById("alertContent").value;
+
+        if (!content) {
+          alert("Please enter alert content");
+          return;
+        }
+
+        const data = {
+          threat_type: threatType,
+          severity: severity,
+          content: content,
+          metadata: {
+            source: "dashboard",
+            timestamp: new Date().toISOString(),
+          },
+          access_policy: { access_levels: ["public"] },
+        };
+
+        fetch("/api/module4/cross-border-sharing", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "upload_alert",
+            node_id: registeredNodeId,
+            alert_data: data,
+          }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-success">Alert uploaded successfully!<br>Alert ID: ' +
+                result.alert_id +
+                "</div>";
+            } else {
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-danger">Upload failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("federationResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function getFederationLedger() {
+        if (!registeredNodeId) {
+          alert("Please register a node first");
+          return;
+        }
+
+        fetch("/api/module4/cross-border-sharing", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "get_ledger",
+            requesting_node_id: registeredNodeId,
+          }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              let ledgerHtml =
+                '<div class="alert alert-info">Federation Ledger</div>';
+              ledgerHtml +=
+                "<p><strong>Total Blocks:</strong> " +
+                result.total_blocks +
+                "</p>";
+              ledgerHtml +=
+                "<p><strong>Integrity Verified:</strong> " +
+                (result.integrity_verified ? "Yes" : "No") +
+                "</p>";
+
+              if (result.ledger && result.ledger.length > 0) {
+                ledgerHtml +=
+                  '<table class="table table-sm"><thead><tr><th>Block ID</th><th>Timestamp</th><th>Uploader</th></tr></thead><tbody>';
+                result.ledger.slice(0, 5).forEach((block) => {
+                  ledgerHtml +=
+                    "<tr><td>" + block.block_id.substring(0, 8) + "...</td>";
+                  ledgerHtml +=
+                    "<td>" +
+                    new Date(block.timestamp).toLocaleString() +
+                    "</td>";
+                  ledgerHtml +=
+                    "<td>" +
+                    block.uploader_node_id.substring(0, 8) +
+                    "...</td></tr>";
+                });
+                ledgerHtml += "</tbody></table>";
+              }
+
+              document.getElementById("federationResults").innerHTML =
+                ledgerHtml;
+            } else {
+              document.getElementById("federationResults").innerHTML =
+                '<div class="alert alert-danger">Failed to get ledger: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("federationResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      // Module 5: Risk Assessment Functions
+      function assessRisk() {
+        const detectionScore = parseFloat(
+          document.getElementById("detectionScore").value,
+        );
+        const propagationVelocity = parseFloat(
+          document.getElementById("propagationVelocity").value,
+        );
+        const amplificationIndex = parseFloat(
+          document.getElementById("amplificationIndex").value,
+        );
+        const sensitivityFactor = parseFloat(
+          document.getElementById("sensitivityFactor").value,
+        );
+
+        const data = {
+          detection_score: detectionScore,
+          propagation_metrics: {
+            velocity: propagationVelocity,
+            amplification: amplificationIndex,
+          },
+          sensitivity_factor: sensitivityFactor,
+          recurrence_count: 1,
+          geographic_spread: 5.0,
+          temporal_intensity: 8.0,
+        };
+
+        fetch("/api/module5/risk-assessment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "assessed") {
+              document.getElementById("riskScore").textContent =
+                result.risk_score.toFixed(1);
+              document.getElementById("riskLevel").textContent =
+                result.risk_level;
+
+              // Update risk level color
+              const riskLevelElement = document.getElementById("riskLevel");
+              riskLevelElement.className = "text-center";
+              if (result.risk_level === "CRITICAL") {
+                riskLevelElement.classList.add("text-danger");
+              } else if (result.risk_level === "HIGH") {
+                riskLevelElement.classList.add("text-warning");
+              } else if (result.risk_level === "MEDIUM") {
+                riskLevelElement.classList.add("text-info");
+              } else {
+                riskLevelElement.classList.add("text-success");
+              }
+
+              // Create simple forecast chart
+              createForecastChart(result.forecast);
+            } else {
+              alert("Risk assessment failed: " + result.error);
+            }
+          })
+          .catch((error) => {
+            alert("Error: " + error.message);
+          });
+      }
+
+      function createForecastChart(forecast) {
+        const ctx = document.getElementById("forecastChart");
+        if (ctx && forecast && forecast.next_24h_propagation) {
+          const hours = Array.from({ length: 24 }, (_, i) => i);
+          const data = hours.map((hour, index) => ({
+            hour: hour,
+            propagation: forecast.next_24h_propagation[index] || 0,
+          }));
+
+          new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: hours,
+              datasets: [
+                {
+                  label: "Propagation",
+                  data: data.map((d) => d.propagation),
+                  borderColor: "rgb(75, 192, 192)",
+                  tension: 0.1,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        }
+      }
+
+      // Module 6: Vendor Portal Functions
+      let registeredVendorId = null;
+
+      function registerVendor() {
+        const vendorName = document.getElementById("vendorName").value;
+        const vendorEmail = document.getElementById("vendorEmail").value;
+        const vendorRole = document.getElementById("vendorRole").value;
+
+        if (!vendorName || !vendorEmail) {
+          alert("Please fill in vendor name and email");
+          return;
+        }
+
+        const data = {
+          name: vendorName,
+          contact_email: vendorEmail,
+          role: vendorRole,
+        };
+
+        fetch("/api/module6/vendor-collaboration", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "register_vendor", data: data }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "registered") {
+              registeredVendorId = result.vendor_id;
+              document.getElementById("vendorResults").innerHTML =
+                '<div class="alert alert-success">Vendor registered successfully!<br>Vendor ID: ' +
+                registeredVendorId +
+                "</div>";
+            } else {
+              document.getElementById("vendorResults").innerHTML =
+                '<div class="alert alert-danger">Registration failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("vendorResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function submitSandboxTest() {
+        if (!registeredVendorId) {
+          alert("Please register a vendor first");
+          return;
+        }
+
+        const testPrompts = document.getElementById("testPrompts").value;
+        const guardrailRules = document.getElementById("guardrailRules").value;
+
+        if (!testPrompts) {
+          alert("Please enter test prompts");
+          return;
+        }
+
+        const data = {
+          prompt_batch: testPrompts.split("\n").filter((p) => p.trim()),
+          test_type: "adversarial",
+          guardrail_rules: guardrailRules
+            .split(",")
+            .map((r) => r.trim())
+            .filter((r) => r),
+        };
+
+        fetch("/api/module6/vendor-collaboration", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit_sandbox_test",
+            vendor_id: registeredVendorId,
+            test_data: data,
+          }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "completed") {
+              let resultHtml =
+                '<div class="alert alert-success">Sandbox test completed!</div>';
+              resultHtml +=
+                "<p><strong>Test ID:</strong> " + result.test_id + "</p>";
+              resultHtml +=
+                "<p><strong>Toxicity Score:</strong> " +
+                result.result.toxicity_score.toFixed(2) +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Watermark Detected:</strong> " +
+                (result.result.watermark_detected ? "Yes" : "No") +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Guardrail Triggered:</strong> " +
+                (result.result.guardrail_triggered ? "Yes" : "No") +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Issues Found:</strong> " +
+                result.issues_found +
+                "</p>";
+
+              document.getElementById("vendorResults").innerHTML = resultHtml;
+            } else {
+              document.getElementById("vendorResults").innerHTML =
+                '<div class="alert alert-danger">Test failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("vendorResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      // Module 7: Privacy & Compliance Functions
+      function applyDifferentialPrivacy() {
+        const epsilon = parseFloat(
+          document.getElementById("privacyEpsilon").value,
+        );
+        const dataType = document.getElementById("dataType").value;
+
+        // Mock data for demonstration
+        const mockData = [
+          [0.1, 0.2, 0.3],
+          [0.4, 0.5, 0.6],
+          [0.7, 0.8, 0.9],
+        ];
+
+        fetch("/api/module7/privacy-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "apply_differential_privacy",
+            data: mockData,
+            epsilon: epsilon,
+          }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              let resultHtml =
+                '<div class="alert alert-success">Differential Privacy Applied!</div>';
+              resultHtml +=
+                "<p><strong>Epsilon Used:</strong> " +
+                result.epsilon_used +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Data Utility Preserved:</strong> " +
+                (result.data_utility_preserved ? "Yes" : "No") +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Privacy Budget:</strong> " +
+                JSON.stringify(result.privacy_budget) +
+                "</p>";
+
+              document.getElementById("complianceResults").innerHTML =
+                resultHtml;
+            } else {
+              document.getElementById("complianceResults").innerHTML =
+                '<div class="alert alert-danger">Failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("complianceResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function runFederatedLearning() {
+        fetch("/api/module7/privacy-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "run_federated_learning" }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              let resultHtml =
+                '<div class="alert alert-success">Federated Learning Simulation Completed!</div>';
+              resultHtml +=
+                "<p><strong>Clients Registered:</strong> " +
+                result.clients_registered +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Rounds Completed:</strong> " +
+                result.rounds_completed +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Privacy Budget Used:</strong> " +
+                JSON.stringify(result.privacy_budget_used) +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Differential Privacy Applied:</strong> " +
+                (result.differential_privacy_applied ? "Yes" : "No") +
+                "</p>";
+
+              document.getElementById("complianceResults").innerHTML =
+                resultHtml;
+            } else {
+              document.getElementById("complianceResults").innerHTML =
+                '<div class="alert alert-danger">Failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("complianceResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function explainAlert() {
+        const alertId =
+          document.getElementById("explainAlertId").value || "test_alert_123";
+
+        fetch("/api/module7/privacy-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "explain_alert", alert_id: alertId }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              let resultHtml =
+                '<div class="alert alert-success">Explainable AI Analysis Generated!</div>';
+              resultHtml +=
+                "<p><strong>Alert ID:</strong> " + result.alert_id + "</p>";
+              resultHtml +=
+                "<p><strong>Compliance Status:</strong> " +
+                result.compliance_status +
+                "</p>";
+
+              if (result.explanations) {
+                resultHtml += "<h6>Explanations:</h6>";
+                Object.keys(result.explanations).forEach((method) => {
+                  resultHtml +=
+                    "<p><strong>" +
+                    method.toUpperCase() +
+                    ":</strong> " +
+                    (result.explanations[method].error ||
+                      "Analysis completed") +
+                    "</p>";
+                });
+              }
+
+              document.getElementById("explanationResults").innerHTML =
+                resultHtml;
+            } else {
+              document.getElementById("explanationResults").innerHTML =
+                '<div class="alert alert-danger">Failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("explanationResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function manageDataRetention() {
+        fetch("/api/module7/privacy-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "manage_data_retention" }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              let resultHtml =
+                '<div class="alert alert-success">Data Retention Management Completed!</div>';
+              resultHtml +=
+                "<p><strong>Records Processed:</strong> " +
+                result.records_processed +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Records Purged:</strong> " +
+                result.records_purged +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Compliance Status:</strong> " +
+                result.compliance_status +
+                "</p>";
+
+              document.getElementById("complianceResults").innerHTML =
+                resultHtml;
+            } else {
+              document.getElementById("complianceResults").innerHTML =
+                '<div class="alert alert-danger">Failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("complianceResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+
+      function logConsent() {
+        const dataType = document.getElementById("dataType").value;
+
+        const data = {
+          data_type: dataType,
+          processing_purpose: "cyber_defense",
+          retention_period: 365,
+        };
+
+        fetch("/api/module7/privacy-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "log_consent", consent_data: data }),
+        })
+          .then((response) => response.json())
+          .then((result) => {
+            if (result.status === "success") {
+              let resultHtml =
+                '<div class="alert alert-success">Consent Logged Successfully!</div>';
+              resultHtml +=
+                "<p><strong>Consent Token:</strong> " +
+                result.consent_token +
+                "</p>";
+              resultHtml +=
+                "<p><strong>Audit ID:</strong> " + result.audit_id + "</p>";
+              resultHtml +=
+                "<p><strong>Expires At:</strong> " + result.expires_at + "</p>";
+
+              document.getElementById("complianceResults").innerHTML =
+                resultHtml;
+            } else {
+              document.getElementById("complianceResults").innerHTML =
+                '<div class="alert alert-danger">Failed: ' +
+                result.error +
+                "</div>";
+            }
+          })
+          .catch((error) => {
+            document.getElementById("complianceResults").innerHTML =
+              '<div class="alert alert-danger">Error: ' +
+              error.message +
+              "</div>";
+          });
+      }
+    </script>
+  </body>
+</html>
